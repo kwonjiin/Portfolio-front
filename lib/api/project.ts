@@ -10,8 +10,12 @@ export interface Project {
   experience: string[];
 }
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://portfolio-backend-hxqi.onrender.com";
+
 export async function fetchProjects(): Promise<Project[]> {
-  const res = await fetch("https://www.kwonjiminportfolio.com/api", {
+  const res = await fetch(`${API_BASE_URL}/api/projects`, {
     cache: "no-store",
   });
 

@@ -5,16 +5,19 @@ import Head from "@/components/Header";
 import Foot from "@/components/Footer";
 import ProjectCard from "./projectCard";
 import ProjectModal from "./projectMadal";
+import ProjectSkeleton from "./ProjectSkeleton";
 import { fetchProjects, Project } from "@/lib/api/project";
 
 export default function ProjectPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [selected, setSelected] = useState<Project | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchProjects()
-      .then(setProjects)
-      .catch(console.error);
+      .then((data) => setProjects(data))
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -27,14 +30,18 @@ export default function ProjectPage() {
         </h1>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-          {projects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              title={project.title}
-              description={project.description}
-              onClick={() => setSelected(project)}
-            />
-          ))}
+          {loading
+            ? Array.from({ length: 4 }).map((_, i) => (
+                <ProjectSkeleton key={i} />
+              ))
+            : projects.map((project) => (
+                <ProjectCard
+                  key={project.id}
+                  title={project.title}
+                  description={project.description}
+                  onClick={() => setSelected(project)}
+                />
+              ))}
         </div>
 
         <ProjectModal
